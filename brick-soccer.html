@@ -11,74 +11,146 @@
             box-sizing: border-box;
         }
         body {
-            background: #1a1a2e;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             min-height: 100vh;
-            font-family: 'Arial', sans-serif;
-            color: #eee;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            color: #fff;
+            overflow: hidden;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(ellipse at center, rgba(255,255,255,0.03) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
         }
         #gameContainer {
             position: relative;
+            z-index: 1;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.5), 
+                        0 10px 30px rgba(0,0,0,0.3),
+                        inset 0 1px 0 rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 8px;
+            background: linear-gradient(145deg, #1a3a2a 0%, #0d1f16 100%);
         }
         #gameCanvas {
-            border: 3px solid #16213e;
-            border-radius: 5px;
-            background: #1a5c3a;
+            border-radius: 10px;
+            display: block;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.3);
         }
         #ui {
             position: absolute;
-            top: 10px;
+            top: 20px;
             left: 0;
             right: 0;
             display: flex;
             justify-content: space-between;
-            padding: 0 20px;
+            padding: 0 30px;
             pointer-events: none;
         }
         .score-box {
-            background: rgba(0, 0, 0, 0.7);
-            padding: 8px 20px;
-            border-radius: 5px;
+            background: linear-gradient(145deg, rgba(0,0,0,0.85), rgba(20,20,40,0.9));
+            padding: 12px 24px;
+            border-radius: 12px;
             font-size: 20px;
             font-weight: bold;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
         }
         #timer {
-            background: rgba(0, 0, 0, 0.7);
-            padding: 8px 20px;
-            border-radius: 5px;
-            font-size: 20px;
+            background: linear-gradient(145deg, rgba(255,200,50,0.2), rgba(255,150,0,0.15));
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-size: 22px;
             font-weight: bold;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,200,50,0.4);
+            box-shadow: 0 4px 20px rgba(255,150,0,0.3);
+            text-shadow: 0 2px 10px rgba(255,200,50,0.5);
         }
         #controls {
-            margin-top: 15px;
+            margin-top: 25px;
             text-align: center;
+            z-index: 1;
+            position: relative;
         }
         button {
-            background: #0f3460;
-            color: #e94560;
+            background: linear-gradient(145deg, #3a86ff, #2563eb);
+            color: #ffffff;
             border: none;
-            padding: 12px 30px;
-            font-size: 18px;
-            font-weight: bold;
-            border-radius: 5px;
+            padding: 14px 36px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 50px;
             cursor: pointer;
-            margin: 0 10px;
-            transition: background 0.3s;
+            margin: 0 12px;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(59,130,246,0.4);
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        button:hover::before {
+            left: 100%;
         }
         button:hover {
-            background: #16213e;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(59,130,246,0.5);
+        }
+        button:active {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(59,130,246,0.4);
         }
         button:disabled {
             opacity: 0.5;
             cursor: not-allowed;
+            transform: none;
+        }
+        #pauseBtn {
+            background: linear-gradient(145deg, #f59e0b, #d97706);
+            box-shadow: 0 6px 20px rgba(245,158,11,0.4);
+        }
+        #pauseBtn:hover {
+            box-shadow: 0 10px 30px rgba(245,158,11,0.5);
+        }
+        #resetBtn {
+            background: linear-gradient(145deg, #ef4444, #dc2626);
+            box-shadow: 0 6px 20px rgba(239,68,68,0.4);
+        }
+        #resetBtn:hover {
+            box-shadow: 0 10px 30px rgba(239,68,68,0.5);
         }
         #instructions {
-            margin-top: 10px;
+            margin-top: 18px;
             font-size: 14px;
-            color: #aaa;
+            color: rgba(255,255,255,0.7);
+            text-align: center;
+            z-index: 1;
+            position: relative;
+            background: rgba(0,0,0,0.3);
+            padding: 10px 25px;
+            border-radius: 25px;
+            backdrop-filter: blur(5px);
         }
         #overlay {
             position: absolute;
@@ -86,36 +158,72 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(0, 0, 0, 0.8);
+            background: radial-gradient(ellipse at center, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.95) 100%);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            border-radius: 5px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
         }
         #overlay.hidden {
             display: none;
         }
         #overlay h2 {
-            font-size: 36px;
-            color: #e94560;
-            margin-bottom: 20px;
+            font-size: 48px;
+            margin-bottom: 15px;
+            text-shadow: 0 4px 30px rgba(233,69,96,0.6);
+            letter-spacing: 3px;
+            background: linear-gradient(135deg, #fff 0%, #e94560 50%, #ffd700 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
         #overlay p {
-            font-size: 18px;
-            margin-bottom: 30px;
+            font-size: 20px;
+            margin-bottom: 40px;
+            color: rgba(255,255,255,0.85);
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
         }
-        .player-score { color: #4cc9f0; }
-        .ai-score { color: #f72585; }
+        .player-score { 
+            color: #4cc9f0; 
+            text-shadow: 0 2px 10px rgba(76,201,240,0.5);
+        }
+        .ai-score { 
+            color: #f72585; 
+            text-shadow: 0 2px 10px rgba(247,37,133,0.5);
+        }
+        h1 {
+            font-size: 42px;
+            margin-bottom: 20px;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            letter-spacing: 8px;
+            background: linear-gradient(135deg, #4cc9f0 0%, #f72585 50%, #ffd700 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            z-index: 1;
+            position: relative;
+        }
+        #startBtn {
+            background: linear-gradient(145deg, #10b981, #059669);
+            box-shadow: 0 6px 20px rgba(16,185,129,0.4);
+            font-size: 18px;
+            padding: 16px 48px;
+        }
+        #startBtn:hover {
+            box-shadow: 0 10px 30px rgba(16,185,129,0.5);
+        }
     </style>
 </head>
 <body>
+    <h1>⚽ 砖块足球 ⚽</h1>
     <div id="gameContainer">
-        <canvas id="gameCanvas" width="800" height="500"></canvas>
+        <canvas id="gameCanvas" width="900" height="550"></canvas>
         <div id="ui">
-            <div class="score-box">玩家: <span class="player-score" id="playerScore">0</span></div>
-            <div id="timer">时间: <span id="timeDisplay">90</span></div>
-            <div class="score-box">AI: <span class="ai-score" id="aiScore">0</span></div>
+            <div class="score-box">🔵 玩家: <span class="player-score" id="playerScore">0</span></div>
+            <div id="timer">⏱️ <span id="timeDisplay">90</span> 秒</div>
+            <div class="score-box">🔴 AI: <span class="ai-score" id="aiScore">0</span></div>
         </div>
         <div id="overlay">
             <h2 id="overlayTitle">砖块足球</h2>
@@ -124,11 +232,11 @@
         </div>
     </div>
     <div id="controls">
-        <button id="pauseBtn" disabled>暂停</button>
-        <button id="resetBtn">重置</button>
+        <button id="pauseBtn" disabled>⏸️ 暂停</button>
+        <button id="resetBtn">🔄 重置</button>
     </div>
     <div id="instructions">
-        操作说明: ↑↓ 移动 | 空格 大力踢球 | 靠近球自动触球
+        🎮 操作说明: ↑↓ 或 W/S 移动 | 空格键 大力射门 | 靠近球自动触球
     </div>
 
     <script>
@@ -146,12 +254,12 @@
 
         const GAME_WIDTH = canvas.width;
         const GAME_HEIGHT = canvas.height;
-        const PADDLE_WIDTH = 15;
-        const PADDLE_HEIGHT = 80;
-        const BALL_RADIUS = 12;
-        const PADDLE_SPEED = 6;
-        const BALL_INITIAL_SPEED = 4;
-        const KICK_POWER = 12;
+        const PADDLE_WIDTH = 20;
+        const PADDLE_HEIGHT = 90;
+        const BALL_RADIUS = 14;
+        const PADDLE_SPEED = 7;
+        const BALL_INITIAL_SPEED = 5;
+        const KICK_POWER = 14;
         const GAME_TIME = 90;
 
         let gameState = 'menu';
@@ -160,6 +268,8 @@
         let timeLeft = GAME_TIME;
         let lastTime = 0;
         let timerInterval = null;
+        let goalAnimationTime = 0;
+        let lastGoalSide = null;
 
         const keys = {
             up: false,
@@ -168,21 +278,25 @@
         };
 
         const player = {
-            x: 50,
+            x: 60,
             y: GAME_HEIGHT / 2 - PADDLE_HEIGHT / 2,
             width: PADDLE_WIDTH,
             height: PADDLE_HEIGHT,
             vy: 0,
-            color: '#4cc9f0'
+            color: '#4cc9f0',
+            colorDark: '#3aa8c9',
+            colorLight: '#6ed8f7'
         };
 
         const ai = {
-            x: GAME_WIDTH - 50 - PADDLE_WIDTH,
+            x: GAME_WIDTH - 60 - PADDLE_WIDTH,
             y: GAME_HEIGHT / 2 - PADDLE_HEIGHT / 2,
             width: PADDLE_WIDTH,
             height: PADDLE_HEIGHT,
             vy: 0,
-            color: '#f72585'
+            color: '#f72585',
+            colorDark: '#c71e6a',
+            colorLight: '#ff4ca0'
         };
 
         const ball = {
@@ -191,45 +305,63 @@
             radius: BALL_RADIUS,
             vx: 0,
             vy: 0,
-            lastTouched: null
+            lastTouched: null,
+            rotation: 0
         };
 
         const goalLeft = {
             x: 0,
-            y: GAME_HEIGHT / 2 - 60,
-            width: 10,
-            height: 120,
-            color: '#4cc9f0'
+            y: GAME_HEIGHT / 2 - 80,
+            width: 12,
+            height: 160,
+            color: '#4cc9f0',
+            netColor: 'rgba(76, 201, 240, 0.15)'
         };
 
         const goalRight = {
-            x: GAME_WIDTH - 10,
-            y: GAME_HEIGHT / 2 - 60,
-            width: 10,
-            height: 120,
-            color: '#f72585'
+            x: GAME_WIDTH - 12,
+            y: GAME_HEIGHT / 2 - 80,
+            width: 12,
+            height: 160,
+            color: '#f72585',
+            netColor: 'rgba(247, 37, 133, 0.15)'
         };
-
-        let kickCooldown = 0;
-        let lastKickTime = 0;
 
         function initGame() {
             player.y = GAME_HEIGHT / 2 - PADDLE_HEIGHT / 2;
             ai.y = GAME_HEIGHT / 2 - PADDLE_HEIGHT / 2;
-            resetBall();
             playerScore = 0;
             aiScore = 0;
             timeLeft = GAME_TIME;
+            goalAnimationTime = 0;
+            lastGoalSide = null;
             updateScoreDisplay();
             updateTimeDisplay();
+            resetBall();
         }
 
-        function resetBall() {
+        function resetBall(kickoffDirection = null) {
             ball.x = GAME_WIDTH / 2;
             ball.y = GAME_HEIGHT / 2;
-            ball.vx = 0;
-            ball.vy = 0;
+            ball.rotation = 0;
             ball.lastTouched = null;
+            
+            let direction;
+            if (kickoffDirection === 'left') {
+                direction = Math.PI + (Math.random() - 0.5) * 0.8;
+            } else if (kickoffDirection === 'right') {
+                direction = (Math.random() - 0.5) * 0.8;
+            } else {
+                direction = Math.random() * Math.PI * 2;
+            }
+            
+            ball.vx = Math.cos(direction) * BALL_INITIAL_SPEED;
+            ball.vy = Math.sin(direction) * BALL_INITIAL_SPEED;
+            
+            const minHorizontalSpeed = 2;
+            if (Math.abs(ball.vx) < minHorizontalSpeed) {
+                ball.vx = ball.vx >= 0 ? minHorizontalSpeed : -minHorizontalSpeed;
+            }
         }
 
         function updateScoreDisplay() {
@@ -242,8 +374,8 @@
         }
 
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowUp' || e.key === 'w') keys.up = true;
-            if (e.key === 'ArrowDown' || e.key === 's') keys.down = true;
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.up = true;
+            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = true;
             if (e.key === ' ') {
                 e.preventDefault();
                 keys.space = true;
@@ -251,8 +383,8 @@
         });
 
         document.addEventListener('keyup', (e) => {
-            if (e.key === 'ArrowUp' || e.key === 'w') keys.up = false;
-            if (e.key === 'ArrowDown' || e.key === 's') keys.down = false;
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.up = false;
+            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = false;
             if (e.key === ' ') keys.space = false;
         });
 
@@ -281,14 +413,14 @@
         function togglePause() {
             if (gameState === 'playing') {
                 gameState = 'paused';
-                pauseBtn.textContent = '继续';
+                pauseBtn.textContent = '▶️ 继续';
                 overlayTitle.textContent = '游戏暂停';
                 overlayMessage.textContent = `玩家 ${playerScore} - ${aiScore} AI`;
                 overlay.classList.remove('hidden');
                 startBtn.textContent = '继续游戏';
             } else if (gameState === 'paused') {
                 gameState = 'playing';
-                pauseBtn.textContent = '暂停';
+                pauseBtn.textContent = '⏸️ 暂停';
                 overlay.classList.add('hidden');
             }
         }
@@ -305,7 +437,7 @@
             overlay.classList.remove('hidden');
             startBtn.textContent = '开始游戏';
             startBtn.disabled = false;
-            pauseBtn.textContent = '暂停';
+            pauseBtn.textContent = '⏸️ 暂停';
             pauseBtn.disabled = true;
         }
 
@@ -316,21 +448,17 @@
                 timerInterval = null;
             }
             
-            let result;
             if (playerScore > aiScore) {
-                result = '你赢了！';
-                overlayTitle.textContent = '🎉 胜利！';
+                overlayTitle.textContent = '🎉 你赢了！🎉';
             } else if (playerScore < aiScore) {
-                result = 'AI赢了！';
-                overlayTitle.textContent = '💔 失败';
+                overlayTitle.textContent = '💔 AI 获胜 💔';
             } else {
-                result = '平局！';
-                overlayTitle.textContent = '🤝 平局';
+                overlayTitle.textContent = '🤝 平局！';
             }
             
             overlayMessage.textContent = `最终比分: 玩家 ${playerScore} - ${aiScore} AI`;
             overlay.classList.remove('hidden');
-            startBtn.textContent = '再来一局';
+            startBtn.textContent = '🔄 再来一局';
             startBtn.disabled = false;
             pauseBtn.disabled = true;
             
@@ -347,14 +475,6 @@
                    rect1.y + rect1.height > rect2.y;
         }
 
-        function checkCircleRectCollision(circle, rect) {
-            let closestX = Math.max(rect.x, Math.min(circle.x, rect.x + rect.width));
-            let closestY = Math.max(rect.y, Math.min(circle.y, rect.y + rect.height));
-            let distanceX = circle.x - closestX;
-            let distanceY = circle.y - closestY;
-            return (distanceX * distanceX + distanceY * distanceY) < (circle.radius * circle.radius);
-        }
-
         function getPaddleHitDirection(paddle, ballY) {
             const relativeIntersectY = (paddle.y + (paddle.height / 2)) - ballY;
             const normalizedRelativeIntersectionY = (relativeIntersectY / (paddle.height / 2));
@@ -368,24 +488,28 @@
             
             player.y += player.vy;
             
-            if (player.y < 0) player.y = 0;
-            if (player.y + player.height > GAME_HEIGHT) player.y = GAME_HEIGHT - player.height;
+            if (player.y < 10) player.y = 10;
+            if (player.y + player.height > GAME_HEIGHT - 10) player.y = GAME_HEIGHT - 10 - player.height;
         }
 
         function updateAI(deltaTime) {
             const aiCenterY = ai.y + ai.height / 2;
             const ballCenterY = ball.y;
             
-            const difficulty = 0.04;
+            const difficulty = 0.05;
             let targetVy = (ballCenterY - aiCenterY) * difficulty;
             
-            targetVy = Math.max(-PADDLE_SPEED * 0.8, Math.min(PADDLE_SPEED * 0.8, targetVy));
+            if (ball.vx > 0) {
+                targetVy *= 1.2;
+            }
+            
+            targetVy = Math.max(-PADDLE_SPEED * 0.85, Math.min(PADDLE_SPEED * 0.85, targetVy));
             
             ai.vy = targetVy;
             ai.y += ai.vy;
             
-            if (ai.y < 0) ai.y = 0;
-            if (ai.y + ai.height > GAME_HEIGHT) ai.y = GAME_HEIGHT - ai.height;
+            if (ai.y < 10) ai.y = 10;
+            if (ai.y + ai.height > GAME_HEIGHT - 10) ai.y = GAME_HEIGHT - 10 - ai.height;
         }
 
         function handlePaddleBallCollision(paddle, isPlayer) {
@@ -401,32 +525,33 @@
                 
                 const hitDirection = getPaddleHitDirection(paddle, ball.y);
                 const currentSpeed = Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy);
-                let newSpeed = Math.max(currentSpeed * 1.05, BALL_INITIAL_SPEED);
-                newSpeed = Math.min(newSpeed, 15);
+                let newSpeed = Math.max(currentSpeed * 1.08, BALL_INITIAL_SPEED);
+                newSpeed = Math.min(newSpeed, 16);
                 
                 if (keys.space && isPlayer) {
                     newSpeed = KICK_POWER;
                 }
                 
-                ball.vx = (isPlayer ? 1 : -1) * newSpeed * Math.abs(Math.cos(hitDirection * Math.PI / 4));
-                ball.vy = newSpeed * hitDirection * 0.5;
+                const angle = hitDirection * Math.PI / 3;
+                ball.vx = (isPlayer ? 1 : -1) * newSpeed * Math.cos(angle);
+                ball.vy = newSpeed * Math.sin(angle);
                 
                 if (isPlayer) {
-                    ball.x = paddle.x + paddle.width + ball.radius + 1;
+                    ball.x = paddle.x + paddle.width + ball.radius + 2;
                 } else {
-                    ball.x = paddle.x - ball.radius - 1;
+                    ball.x = paddle.x - ball.radius - 2;
                 }
             }
         }
 
         function handleWallCollision() {
-            if (ball.y - ball.radius <= 0) {
-                ball.y = ball.radius;
-                ball.vy = Math.abs(ball.vy);
+            if (ball.y - ball.radius <= 10) {
+                ball.y = ball.radius + 10;
+                ball.vy = Math.abs(ball.vy) * 0.95;
             }
-            if (ball.y + ball.radius >= GAME_HEIGHT) {
-                ball.y = GAME_HEIGHT - ball.radius;
-                ball.vy = -Math.abs(ball.vy);
+            if (ball.y + ball.radius >= GAME_HEIGHT - 10) {
+                ball.y = GAME_HEIGHT - ball.radius - 10;
+                ball.vy = -Math.abs(ball.vy) * 0.95;
             }
         }
 
@@ -442,7 +567,9 @@
                 if (ball.lastTouched === 'ai' || (ball.vx < 0 && ball.x < GAME_WIDTH / 2)) {
                     aiScore++;
                     updateScoreDisplay();
-                    resetBall();
+                    lastGoalSide = 'left';
+                    goalAnimationTime = 60;
+                    resetBall('left');
                 }
             }
 
@@ -450,21 +577,27 @@
                 if (ball.lastTouched === 'player' || (ball.vx > 0 && ball.x > GAME_WIDTH / 2)) {
                     playerScore++;
                     updateScoreDisplay();
-                    resetBall();
+                    lastGoalSide = 'right';
+                    goalAnimationTime = 60;
+                    resetBall('right');
                 }
             }
 
-            if (ball.x - ball.radius <= -50 || ball.x + ball.radius >= GAME_WIDTH + 50) {
-                resetBall();
+            if (ball.x - ball.radius <= -30 || ball.x + ball.radius >= GAME_WIDTH + 30) {
+                if (ball.x < GAME_WIDTH / 2) {
+                    resetBall('left');
+                } else {
+                    resetBall('right');
+                }
             }
         }
 
         function applyFriction() {
-            const friction = 0.995;
+            const friction = 0.997;
             ball.vx *= friction;
             ball.vy *= friction;
             
-            const minSpeed = 0.5;
+            const minSpeed = 0.3;
             const speed = Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy);
             if (speed > 0 && speed < minSpeed) {
                 const factor = minSpeed / speed;
@@ -479,99 +612,366 @@
             ball.x += ball.vx;
             ball.y += ball.vy;
             
+            ball.rotation += (ball.vx + ball.vy) * 0.05;
+            
             handlePaddleBallCollision(player, true);
             handlePaddleBallCollision(ai, false);
             
             handleWallCollision();
             handleGoalCollision();
+            
+            if (goalAnimationTime > 0) {
+                goalAnimationTime--;
+            }
         }
 
         function drawField() {
-            ctx.fillStyle = '#1a5c3a';
+            const fieldGradient = ctx.createLinearGradient(0, 0, 0, GAME_HEIGHT);
+            fieldGradient.addColorStop(0, '#1e7a4a');
+            fieldGradient.addColorStop(0.5, '#259660');
+            fieldGradient.addColorStop(1, '#1e7a4a');
+            ctx.fillStyle = fieldGradient;
             ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
             
-            ctx.strokeStyle = '#ffffff33';
+            ctx.globalAlpha = 0.1;
+            const stripeWidth = GAME_WIDTH / 8;
+            for (let i = 0; i < 8; i++) {
+                if (i % 2 === 0) {
+                    ctx.fillStyle = '#000';
+                    ctx.fillRect(i * stripeWidth, 0, stripeWidth, GAME_HEIGHT);
+                }
+            }
+            ctx.globalAlpha = 1;
+            
+            ctx.strokeStyle = 'rgba(255,255,255,0.7)';
             ctx.lineWidth = 2;
             ctx.setLineDash([]);
             
             ctx.beginPath();
-            ctx.moveTo(GAME_WIDTH / 2, 0);
-            ctx.lineTo(GAME_WIDTH / 2, GAME_HEIGHT);
+            ctx.moveTo(GAME_WIDTH / 2, 10);
+            ctx.lineTo(GAME_WIDTH / 2, GAME_HEIGHT - 10);
             ctx.stroke();
             
             ctx.beginPath();
-            ctx.arc(GAME_WIDTH / 2, GAME_HEIGHT / 2, 50, 0, Math.PI * 2);
+            ctx.arc(GAME_WIDTH / 2, GAME_HEIGHT / 2, 70, 0, Math.PI * 2);
             ctx.stroke();
             
             ctx.beginPath();
-            ctx.arc(GAME_WIDTH / 2, GAME_HEIGHT / 2, 3, 0, Math.PI * 2);
-            ctx.fillStyle = '#ffffff33';
+            ctx.arc(GAME_WIDTH / 2, GAME_HEIGHT / 2, 8, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255,255,255,0.8)';
             ctx.fill();
             
-            ctx.strokeStyle = '#ffffff44';
-            ctx.lineWidth = 3;
-            ctx.strokeRect(5, 5, GAME_WIDTH - 10, GAME_HEIGHT - 10);
+            ctx.strokeRect(10, 10, GAME_WIDTH - 20, GAME_HEIGHT - 20);
+            
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+            
+            ctx.strokeRect(10, GAME_HEIGHT / 2 - 130, 60, 260);
+            ctx.strokeRect(10, GAME_HEIGHT / 2 - 70, 30, 140);
+            
+            ctx.strokeRect(GAME_WIDTH - 70, GAME_HEIGHT / 2 - 130, 60, 260);
+            ctx.strokeRect(GAME_WIDTH - 40, GAME_HEIGHT / 2 - 70, 30, 140);
+            
+            ctx.beginPath();
+            ctx.arc(40, GAME_HEIGHT / 2, 8, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255,255,255,0.6)';
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.arc(GAME_WIDTH - 40, GAME_HEIGHT / 2, 8, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.arc(40, GAME_HEIGHT / 2, 35, -Math.PI / 3, Math.PI / 3);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.arc(GAME_WIDTH - 40, GAME_HEIGHT / 2, 35, Math.PI - Math.PI / 3, Math.PI + Math.PI / 3);
+            ctx.stroke();
+            
+            const cornerRadius = 15;
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+            
+            ctx.beginPath();
+            ctx.arc(10, 10, cornerRadius, 0, Math.PI / 2);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.arc(GAME_WIDTH - 10, 10, cornerRadius, Math.PI / 2, Math.PI);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.arc(10, GAME_HEIGHT - 10, cornerRadius, -Math.PI / 2, 0);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.arc(GAME_WIDTH - 10, GAME_HEIGHT - 10, cornerRadius, Math.PI, -Math.PI / 2);
+            ctx.stroke();
+        }
+
+        function drawGoalNet(goal, isLeft) {
+            ctx.fillStyle = goal.netColor;
+            ctx.fillRect(goal.x, goal.y, goal.width, goal.height);
+            
+            ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+            ctx.lineWidth = 0.5;
+            
+            const netDepth = 30;
+            const netX = isLeft ? goal.x + goal.width : goal.x - netDepth;
+            const netX2 = isLeft ? goal.x - netDepth : goal.x + goal.width + netDepth;
+            
+            const horizontalLines = 8;
+            const verticalLines = 6;
+            
+            for (let i = 0; i <= horizontalLines; i++) {
+                const y = goal.y + (goal.height / horizontalLines) * i;
+                ctx.beginPath();
+                ctx.moveTo(netX, y);
+                ctx.lineTo(netX2, y);
+                ctx.stroke();
+            }
+            
+            for (let i = 0; i <= verticalLines; i++) {
+                const ratio = i / verticalLines;
+                const startY = goal.y + goal.height * 0.1;
+                const endY = goal.y + goal.height * 0.9;
+                const midY = goal.y + goal.height / 2;
+                
+                ctx.beginPath();
+                ctx.moveTo(netX, startY + (endY - startY) * ratio);
+                ctx.quadraticCurveTo(
+                    netX2, 
+                    midY, 
+                    netX2, 
+                    startY + (endY - startY) * ratio
+                );
+                ctx.stroke();
+            }
         }
 
         function drawGoals() {
-            ctx.fillStyle = goalLeft.color;
-            ctx.globalAlpha = 0.6;
-            ctx.fillRect(goalLeft.x, goalLeft.y, goalLeft.width, goalLeft.height);
+            if (goalAnimationTime > 0) {
+                const pulse = 1 + Math.sin(goalAnimationTime * 0.3) * 0.05;
+                const alpha = goalAnimationTime / 60;
+                
+                ctx.globalAlpha = alpha * 0.3;
+                if (lastGoalSide === 'left') {
+                    const flashGradient = ctx.createRadialGradient(
+                        goalLeft.x + goalLeft.width, GAME_HEIGHT / 2, 0,
+                        goalLeft.x + goalLeft.width, GAME_HEIGHT / 2, 200
+                    );
+                    flashGradient.addColorStop(0, '#f72585');
+                    flashGradient.addColorStop(1, 'transparent');
+                    ctx.fillStyle = flashGradient;
+                    ctx.fillRect(0, 0, GAME_WIDTH / 2, GAME_HEIGHT);
+                } else {
+                    const flashGradient = ctx.createRadialGradient(
+                        goalRight.x, GAME_HEIGHT / 2, 0,
+                        goalRight.x, GAME_HEIGHT / 2, 200
+                    );
+                    flashGradient.addColorStop(0, '#4cc9f0');
+                    flashGradient.addColorStop(1, 'transparent');
+                    ctx.fillStyle = flashGradient;
+                    ctx.fillRect(GAME_WIDTH / 2, 0, GAME_WIDTH / 2, GAME_HEIGHT);
+                }
+                ctx.globalAlpha = 1;
+            }
             
-            ctx.fillStyle = goalRight.color;
-            ctx.fillRect(goalRight.x, goalRight.y, goalRight.width, goalRight.height);
-            ctx.globalAlpha = 1;
+            drawGoalNet(goalLeft, true);
+            drawGoalNet(goalRight, false);
+            
+            ctx.lineWidth = 5;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
             
             ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 3;
-            ctx.strokeRect(goalLeft.x - 2, goalLeft.y - 2, goalLeft.width + 4, goalLeft.height + 4);
-            ctx.strokeRect(goalRight.x - 2, goalRight.y - 2, goalRight.width + 4, goalRight.height + 4);
+            ctx.shadowColor = 'rgba(255,255,255,0.5)';
+            ctx.shadowBlur = 10;
+            
+            ctx.beginPath();
+            ctx.moveTo(goalLeft.x + goalLeft.width, goalLeft.y - 5);
+            ctx.lineTo(goalLeft.x + goalLeft.width, goalLeft.y + goalLeft.height + 5);
+            ctx.lineTo(goalLeft.x - 25, goalLeft.y + goalLeft.height + 5);
+            ctx.moveTo(goalLeft.x + goalLeft.width, goalLeft.y - 5);
+            ctx.lineTo(goalLeft.x - 25, goalLeft.y - 5);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(goalRight.x, goalRight.y - 5);
+            ctx.lineTo(goalRight.x, goalRight.y + goalRight.height + 5);
+            ctx.lineTo(goalRight.x + goalRight.width + 25, goalRight.y + goalRight.height + 5);
+            ctx.moveTo(goalRight.x, goalRight.y - 5);
+            ctx.lineTo(goalRight.x + goalRight.width + 25, goalRight.y - 5);
+            ctx.stroke();
+            
+            ctx.shadowBlur = 0;
+            
+            const postGradient1 = ctx.createLinearGradient(goalLeft.x, 0, goalLeft.x + 15, 0);
+            postGradient1.addColorStop(0, '#ffffff');
+            postGradient1.addColorStop(0.5, '#cccccc');
+            postGradient1.addColorStop(1, '#ffffff');
+            
+            ctx.fillStyle = postGradient1;
+            ctx.fillRect(goalLeft.x + goalLeft.width - 3, goalLeft.y - 8, 8, goalLeft.height + 16);
+            
+            const postGradient2 = ctx.createLinearGradient(goalRight.x - 5, 0, goalRight.x + 10, 0);
+            postGradient2.addColorStop(0, '#ffffff');
+            postGradient2.addColorStop(0.5, '#cccccc');
+            postGradient2.addColorStop(1, '#ffffff');
+            
+            ctx.fillStyle = postGradient2;
+            ctx.fillRect(goalRight.x - 5, goalRight.y - 8, 8, goalRight.height + 16);
         }
 
-        function drawPaddle(paddle) {
-            ctx.fillStyle = paddle.color;
-            ctx.fillRect(paddle.x, paddle.y, paddle.width, paddle.height);
+        function drawPaddle(paddle, isPlayer) {
+            const x = paddle.x;
+            const y = paddle.y;
+            const w = paddle.width;
+            const h = paddle.height;
             
-            ctx.strokeStyle = '#ffffff66';
+            ctx.globalAlpha = 0.3;
+            ctx.fillStyle = '#000';
+            ctx.fillRect(x + 3, y + 3, w, h);
+            ctx.globalAlpha = 1;
+            
+            const bodyGradient = ctx.createLinearGradient(x, y, x + w, y);
+            if (isPlayer) {
+                bodyGradient.addColorStop(0, '#1a5f7a');
+                bodyGradient.addColorStop(0.3, '#4cc9f0');
+                bodyGradient.addColorStop(0.7, '#4cc9f0');
+                bodyGradient.addColorStop(1, '#1a5f7a');
+            } else {
+                bodyGradient.addColorStop(0, '#7a1a4a');
+                bodyGradient.addColorStop(0.3, '#f72585');
+                bodyGradient.addColorStop(0.7, '#f72585');
+                bodyGradient.addColorStop(1, '#7a1a4a');
+            }
+            
+            ctx.fillStyle = bodyGradient;
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, 4);
+            ctx.fill();
+            
+            const highlightGradient = ctx.createLinearGradient(x, y, x, y + h);
+            highlightGradient.addColorStop(0, 'rgba(255,255,255,0.4)');
+            highlightGradient.addColorStop(0.3, 'rgba(255,255,255,0.1)');
+            highlightGradient.addColorStop(1, 'rgba(0,0,0,0.2)');
+            
+            ctx.fillStyle = highlightGradient;
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, 4);
+            ctx.fill();
+            
+            ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, 4);
+            ctx.stroke();
+            
+            const edgeColor = isPlayer ? 'rgba(76,201,240,0.8)' : 'rgba(247,37,133,0.8)';
+            ctx.strokeStyle = edgeColor;
             ctx.lineWidth = 2;
-            ctx.strokeRect(paddle.x, paddle.y, paddle.width, paddle.height);
+            ctx.shadowColor = edgeColor;
+            ctx.shadowBlur = 8;
             
-            const gradient = ctx.createLinearGradient(paddle.x, paddle.y, paddle.x + paddle.width, paddle.y);
-            gradient.addColorStop(0, 'rgba(255,255,255,0.3)');
-            gradient.addColorStop(1, 'rgba(255,255,255,0)');
-            ctx.fillStyle = gradient;
-            ctx.fillRect(paddle.x, paddle.y, paddle.width, paddle.height);
+            if (isPlayer) {
+                ctx.beginPath();
+                ctx.moveTo(x + w - 1, y + 3);
+                ctx.lineTo(x + w - 1, y + h - 3);
+                ctx.stroke();
+            } else {
+                ctx.beginPath();
+                ctx.moveTo(x + 1, y + 3);
+                ctx.lineTo(x + 1, y + h - 3);
+                ctx.stroke();
+            }
+            
+            ctx.shadowBlur = 0;
+            
+            const bandColor = isPlayer ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.3)';
+            ctx.fillStyle = bandColor;
+            ctx.fillRect(x + 2, y + h * 0.3, w - 4, 3);
+            ctx.fillRect(x + 2, y + h * 0.7, w - 4, 3);
         }
 
         function drawBall() {
+            const x = ball.x;
+            const y = ball.y;
+            const r = ball.radius;
+            
             ctx.beginPath();
-            ctx.arc(ball.x, ball.y, ball.radius + 3, 0, Math.PI * 2);
+            ctx.ellipse(x + 3, y + r + 2, r * 0.8, r * 0.3, 0, 0, Math.PI * 2);
             ctx.fillStyle = 'rgba(0,0,0,0.3)';
             ctx.fill();
             
-            const gradient = ctx.createRadialGradient(
-                ball.x - ball.radius * 0.3,
-                ball.y - ball.radius * 0.3,
-                0,
-                ball.x,
-                ball.y,
-                ball.radius
+            const ballGradient = ctx.createRadialGradient(
+                x - r * 0.4, y - r * 0.4, 0,
+                x, y, r
             );
-            gradient.addColorStop(0, '#ffffff');
-            gradient.addColorStop(0.7, '#cccccc');
-            gradient.addColorStop(1, '#999999');
+            ballGradient.addColorStop(0, '#ffffff');
+            ballGradient.addColorStop(0.3, '#f0f0f0');
+            ballGradient.addColorStop(0.7, '#d0d0d0');
+            ballGradient.addColorStop(1, '#a0a0a0');
+            
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(ball.rotation);
             
             ctx.beginPath();
-            ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
-            ctx.fillStyle = gradient;
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.fillStyle = ballGradient;
             ctx.fill();
             
-            ctx.strokeStyle = '#666666';
-            ctx.lineWidth = 1;
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 1.5;
+            
+            for (let i = 0; i < 6; i++) {
+                const angle = (i / 6) * Math.PI * 2;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
+                ctx.stroke();
+            }
             
             ctx.beginPath();
-            ctx.arc(ball.x, ball.y, ball.radius * 0.5, 0, Math.PI * 2);
+            ctx.arc(0, 0, r * 0.5, 0, Math.PI * 2);
             ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.arc(r * 0.3, -r * 0.3, r * 0.25, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0,0,0,0.15)';
+            ctx.fill();
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.arc(-r * 0.3, r * 0.3, r * 0.25, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            
+            ctx.restore();
+            
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            const highlightGradient = ctx.createRadialGradient(
+                x - r * 0.5, y - r * 0.5, 0,
+                x, y, r
+            );
+            highlightGradient.addColorStop(0, 'rgba(255,255,255,0.5)');
+            highlightGradient.addColorStop(0.5, 'rgba(255,255,255,0.1)');
+            highlightGradient.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = highlightGradient;
+            ctx.fill();
+            ctx.restore();
+            
+            if (keys.space) {
+                ctx.beginPath();
+                ctx.arc(x, y, r + 5, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(255,200,0,0.5)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
         }
 
         function update(deltaTime) {
@@ -587,8 +987,8 @@
             
             drawField();
             drawGoals();
-            drawPaddle(player);
-            drawPaddle(ai);
+            drawPaddle(player, true);
+            drawPaddle(ai, false);
             drawBall();
         }
 
