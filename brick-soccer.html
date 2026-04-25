@@ -672,21 +672,39 @@
             ctx.strokeRect(GAME_WIDTH - 70, GAME_HEIGHT / 2 - 130, 60, 260);
             ctx.strokeRect(GAME_WIDTH - 40, GAME_HEIGHT / 2 - 70, 30, 140);
             
+            const penaltySpotXLeft = 40;
+            const penaltySpotXRight = GAME_WIDTH - 40;
+            const penaltySpotY = GAME_HEIGHT / 2;
+            const penaltyArcRadius = 55;
+            
             ctx.beginPath();
-            ctx.arc(40, GAME_HEIGHT / 2, 8, 0, Math.PI * 2);
+            ctx.arc(penaltySpotXLeft, penaltySpotY, 8, 0, Math.PI * 2);
             ctx.fillStyle = 'rgba(255,255,255,0.6)';
             ctx.fill();
             
             ctx.beginPath();
-            ctx.arc(GAME_WIDTH - 40, GAME_HEIGHT / 2, 8, 0, Math.PI * 2);
+            ctx.arc(penaltySpotXRight, penaltySpotY, 8, 0, Math.PI * 2);
             ctx.fill();
             
-            ctx.beginPath();
-            ctx.arc(40, GAME_HEIGHT / 2, 35, -Math.PI / 3, Math.PI / 3);
-            ctx.stroke();
+            const goalLineXLeft = 10;
+            const goalLineXRight = GAME_WIDTH - 10;
+            const penaltyAreaXLeft = 70;
+            const penaltyAreaXRight = GAME_WIDTH - 70;
+            
+            const distToPenaltyArea = penaltyAreaXLeft - penaltySpotXLeft;
+            const halfChordLength = Math.sqrt(penaltyArcRadius * penaltyArcRadius - distToPenaltyArea * distToPenaltyArea);
+            const startAngleLeft = -Math.asin(halfChordLength / penaltyArcRadius);
+            const endAngleLeft = Math.asin(halfChordLength / penaltyArcRadius);
             
             ctx.beginPath();
-            ctx.arc(GAME_WIDTH - 40, GAME_HEIGHT / 2, 35, Math.PI - Math.PI / 3, Math.PI + Math.PI / 3);
+            ctx.arc(penaltySpotXLeft, penaltySpotY, penaltyArcRadius, startAngleLeft, endAngleLeft, false);
+            ctx.stroke();
+            
+            const startAngleRight = Math.PI - Math.asin(halfChordLength / penaltyArcRadius);
+            const endAngleRight = Math.PI + Math.asin(halfChordLength / penaltyArcRadius);
+            
+            ctx.beginPath();
+            ctx.arc(penaltySpotXRight, penaltySpotY, penaltyArcRadius, startAngleRight, endAngleRight, false);
             ctx.stroke();
             
             const cornerRadius = 15;
@@ -901,75 +919,115 @@
             const r = ball.radius;
             
             ctx.beginPath();
-            ctx.ellipse(x + 3, y + r + 2, r * 0.8, r * 0.3, 0, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(0,0,0,0.3)';
+            ctx.ellipse(x + 4, y + r + 1, r * 0.75, r * 0.25, 0, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0,0,0,0.35)';
             ctx.fill();
             
-            const ballGradient = ctx.createRadialGradient(
-                x - r * 0.4, y - r * 0.4, 0,
+            const whiteBase = ctx.createRadialGradient(
+                x - r * 0.3, y - r * 0.5, 0,
                 x, y, r
             );
-            ballGradient.addColorStop(0, '#ffffff');
-            ballGradient.addColorStop(0.3, '#f0f0f0');
-            ballGradient.addColorStop(0.7, '#d0d0d0');
-            ballGradient.addColorStop(1, '#a0a0a0');
+            whiteBase.addColorStop(0, '#ffffff');
+            whiteBase.addColorStop(0.4, '#f8f8f8');
+            whiteBase.addColorStop(0.8, '#e8e8e8');
+            whiteBase.addColorStop(1, '#c8c8c8');
+            
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fillStyle = whiteBase;
+            ctx.fill();
             
             ctx.save();
             ctx.translate(x, y);
             ctx.rotate(ball.rotation);
             
-            ctx.beginPath();
-            ctx.arc(0, 0, r, 0, Math.PI * 2);
-            ctx.fillStyle = ballGradient;
-            ctx.fill();
+            const pentagonRadius = r * 0.35;
+            const pentagonOuterRadius = r * 0.8;
             
-            ctx.strokeStyle = '#333';
-            ctx.lineWidth = 1.5;
-            
-            for (let i = 0; i < 6; i++) {
-                const angle = (i / 6) * Math.PI * 2;
+            function drawPentagon(cx, cy, radius, rotation = 0) {
                 ctx.beginPath();
-                ctx.moveTo(0, 0);
-                ctx.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
-                ctx.stroke();
+                for (let i = 0; i < 5; i++) {
+                    const angle = (i * 2 * Math.PI / 5) - Math.PI / 2 + rotation;
+                    const px = cx + radius * Math.cos(angle);
+                    const py = cy + radius * Math.sin(angle);
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+                
+                const distFromCenter = Math.sqrt(cx * cx + cy * cy);
+                if (distFromCenter + radius * 0.8 <= pentagonOuterRadius * 1.05) {
+                    ctx.fillStyle = '#1a1a1a';
+                    ctx.fill();
+                    ctx.strokeStyle = '#000000';
+                    ctx.lineWidth = 0.8;
+                    ctx.stroke();
+                }
             }
             
-            ctx.beginPath();
-            ctx.arc(0, 0, r * 0.5, 0, Math.PI * 2);
-            ctx.stroke();
+            function isInSphere(cx, cy, maxDist) {
+                return Math.sqrt(cx * cx + cy * cy) <= maxDist;
+            }
             
-            ctx.beginPath();
-            ctx.arc(r * 0.3, -r * 0.3, r * 0.25, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(0,0,0,0.15)';
-            ctx.fill();
-            ctx.stroke();
+            const goldenRatio = (1 + Math.sqrt(5)) / 2;
+            const scale = r * 0.32;
             
-            ctx.beginPath();
-            ctx.arc(-r * 0.3, r * 0.3, r * 0.25, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
+            const blackPentagons = [
+                { x: 0, y: 0, rot: 0 },
+                { x: scale * goldenRatio, y: scale, rot: 0 },
+                { x: -scale * goldenRatio, y: scale, rot: Math.PI },
+                { x: scale * goldenRatio, y: -scale, rot: 0 },
+                { x: -scale * goldenRatio, y: -scale, rot: Math.PI },
+                { x: -scale, y: scale * goldenRatio, rot: Math.PI / 2 },
+                { x: -scale, y: -scale * goldenRatio, rot: -Math.PI / 2 },
+                { x: scale, y: scale * goldenRatio, rot: Math.PI / 2 },
+                { x: scale, y: -scale * goldenRatio, rot: -Math.PI / 2 },
+                { x: 0, y: scale * 1.5, rot: 0 },
+                { x: 0, y: -scale * 1.5, rot: 0 },
+            ];
+            
+            blackPentagons.forEach(p => {
+                if (isInSphere(p.x, p.y, pentagonOuterRadius)) {
+                    drawPentagon(p.x, p.y, pentagonRadius * 0.75, p.rot);
+                }
+            });
             
             ctx.restore();
             
             ctx.save();
             ctx.beginPath();
             ctx.arc(x, y, r, 0, Math.PI * 2);
-            const highlightGradient = ctx.createRadialGradient(
-                x - r * 0.5, y - r * 0.5, 0,
+            
+            const specularGradient = ctx.createRadialGradient(
+                x - r * 0.45, y - r * 0.55, 0,
                 x, y, r
             );
-            highlightGradient.addColorStop(0, 'rgba(255,255,255,0.5)');
-            highlightGradient.addColorStop(0.5, 'rgba(255,255,255,0.1)');
-            highlightGradient.addColorStop(1, 'rgba(255,255,255,0)');
-            ctx.fillStyle = highlightGradient;
+            specularGradient.addColorStop(0, 'rgba(255,255,255,0.6)');
+            specularGradient.addColorStop(0.15, 'rgba(255,255,255,0.3)');
+            specularGradient.addColorStop(0.4, 'rgba(255,255,255,0.1)');
+            specularGradient.addColorStop(1, 'rgba(255,255,255,0)');
+            
+            ctx.fillStyle = specularGradient;
             ctx.fill();
             ctx.restore();
+            
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(0,0,0,0.15)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
             
             if (keys.space) {
                 ctx.beginPath();
                 ctx.arc(x, y, r + 5, 0, Math.PI * 2);
-                ctx.strokeStyle = 'rgba(255,200,0,0.5)';
-                ctx.lineWidth = 2;
+                ctx.strokeStyle = 'rgba(255,200,0,0.6)';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+                
+                ctx.beginPath();
+                ctx.arc(x, y, r + 8, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(255,200,0,0.3)';
+                ctx.lineWidth = 1.5;
                 ctx.stroke();
             }
         }
